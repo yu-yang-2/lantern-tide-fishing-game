@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Tide — a cozy fishing game</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage" aria-label="Lantern Tide fishing game">
+  <canvas id="game-canvas" width="1280" height="800" tabindex="0"
+    aria-label="Fishing scene. Hold and release Space or the mouse to cast, press again when a fish bites, then hold and release to reel while keeping line tension in the green zone."></canvas>
+  <p id="fallback">Lantern Tide needs JavaScript and a desktop browser canvas to play.</p>
+</main>
+<script src="js/fish-catalog.js"></script>
+<script src="js/sound-effects.js"></script>
+<script src="js/game-state.js"></script>
+<script src="js/sky-and-water-painter.js"></script>
+<script src="js/angler-and-rod-painter.js"></script>
+<script src="js/logbook-and-shop.js"></script>
+<script src="js/casting-and-reeling.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
