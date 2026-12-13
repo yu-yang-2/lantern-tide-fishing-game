@@ -12,9 +12,24 @@ import type { DossierCaps } from "./vendor/makefun-game.ts";
 const repoRoot = fileURLToPath(new URL(".", import.meta.url));
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
+// Only pin the mode of directories this program creates, and never let a
+// mode failure abort the hand-in: inside the grader the output directory is
+// a root-owned mount, so chmod on it (or any pre-existing directory) throws
+// EPERM even though writing into it is allowed.
+function ensureCreatedDir(dir: string): void {
+  const alreadyExisted = existsSync(dir);
+  mkdirSync(dir, { recursive: true });
+  if (!alreadyExisted) {
+    try {
+      chmodSync(dir, 0o755);
+    } catch {
+      // Best effort only; the directory is usable without the pinned mode.
+    }
+  }
+}
+
 function copyTreeSorted(sourceDir: string, targetDir: string): void {
-  mkdirSync(targetDir, { recursive: true });
-  chmodSync(targetDir, 0o755);
+  ensureCreatedDir(targetDir);
   const entries = readdirSync(sourceDir, { withFileTypes: true })
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   for (const entry of entries) {
@@ -32,15 +47,15 @@ function copyTreeSorted(sourceDir: string, targetDir: string): void {
 }
 
 function handInLanternTide(): void {
+  // The output directory itself may be a pre-existing root-owned mount in
+  // the grader: create it if missing, but never chmod it.
   mkdirSync(outputDir, { recursive: true });
-  chmodSync(outputDir, 0o755);
   copyTreeSorted(join(repoRoot, "game"), join(outputDir, "game"));
   const shotsDir = join(repoRoot, "screenshots");
   if (existsSync(shotsDir)) {
     copyTreeSorted(shotsDir, join(outputDir, "screenshots"));
   } else {
-    mkdirSync(join(outputDir, "screenshots"), { recursive: true });
-    chmodSync(join(outputDir, "screenshots"), 0o755);
+    ensureCreatedDir(join(outputDir, "screenshots"));
   }
   const caps: DossierCaps = {
     text_max_bytes: 163840,
